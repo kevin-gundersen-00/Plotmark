@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Plots · Plotmark{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">Community garden board</p>
+  <h1>Plots in the ground</h1>
+  <p class="lede">
+    Track beds, plantings, and harvest readiness — then ask the agent for a plot
+    brief.
+  </p>
+</section>
+
+<form class="filters" method="get">
+  <label>
+    Status
+    <select name="status">
+      <option value="">All</option>
+      {% for value, label in status_choices %}
+      <option value="{{ value }}" {% if current_status == value %}selected{% endif %}>
+        {{ label }}
+      </option>
+      {% endfor %}
+    </select>
+  </label>
+  <label class="grow">
+    Search
+    <input type="search" name="q" value="{{ q }}" placeholder="Code, gardener, section…" />
+  </label>
+  <button type="submit">Apply</button>
+</form>
+
+<section class="card-grid">
+  {% for plot in plots %}
+  <a class="card" href="{{ plot.get_absolute_url }}">
+    <span class="pill status-{{ plot.status }}">{{ plot.get_status_display }}</span>
+    <h2>{{ plot.code }}</h2>
+    <p>{{ plot.gardener }} · {{ plot.section }}</p>
+    <p class="meta">
+      {{ plot.bed_count }} beds · {{ plot.planting_count }} plantings ·
+      {{ plot.ready_count }} ready
+    </p>
+  </a>
+  {% empty %}
+  <p class="empty">No plots match these filters.</p>
+  {% endfor %}
+</section>
+{% endblock %}

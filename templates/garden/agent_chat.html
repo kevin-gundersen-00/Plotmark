@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Agent · Plotmark{% endblock %}
+
+{% block content %}
+<section class="chat-panel">
+  <h1>Garden agent</h1>
+  <p class="lede">
+    Ask about plots, plantings, and harvest readiness. Tool calls update the same
+    SQLite data as the board.
+  </p>
+
+  {% if not agent_ready %}
+  <p class="banner warn">
+    Set <code>OPENAI_API_KEY</code> in <code>.env</code> to enable live answers.
+    Tool tests still run offline.
+  </p>
+  {% endif %}
+
+  <div class="chat-history">
+    {% for turn in history %}
+    <div class="bubble bubble-{{ turn.role }}">
+      <span class="role">{{ turn.role }}</span>
+      <p>{{ turn.content }}</p>
+    </div>
+    {% empty %}
+    <p class="empty">Try: “Brief plot A12 and list ready plantings.”</p>
+    {% endfor %}
+  </div>
+
+  <form method="post" class="stack-form">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="row-actions">
+      <button type="submit">Ask</button>
+    </div>
+  </form>
+
+  <form method="post" action="{% url 'garden:agent_clear' %}" class="clear-form">
+    {% csrf_token %}
+    <button type="submit" class="ghost">Clear chat</button>
+  </form>
+</section>
+{% endblock %}

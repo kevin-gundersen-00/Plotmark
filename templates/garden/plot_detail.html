@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}{{ plot.code }} · Plotmark{% endblock %}
+
+{% block content %}
+<section class="detail-hero">
+  <p class="eyebrow">{{ plot.section }}</p>
+  <h1>{{ plot.code }}</h1>
+  <p class="lede">
+    {{ plot.gardener }} ·
+    <span class="pill status-{{ plot.status }}">{{ plot.get_status_display }}</span>
+    · {{ plot.bed_count }} beds
+  </p>
+  {% if plot.notes %}<p class="notes">{{ plot.notes }}</p>{% endif %}
+</section>
+
+<div class="split">
+  <section class="panel">
+    <h2>Plantings</h2>
+    <ul class="item-list">
+      {% for planting in plantings %}
+      <li>
+        <div>
+          <strong>{{ planting.crop }}</strong>
+          {% if planting.variety %}<span class="muted">· {{ planting.variety }}</span>{% endif %}
+          <p class="meta">
+            {{ planting.get_status_display }} · planted {{ planting.planted_on }}
+            {% if planting.expected_harvest %} · harvest ~{{ planting.expected_harvest }}{% endif %}
+          </p>
+          {% if planting.notes %}<p class="muted">{{ planting.notes }}</p>{% endif %}
+        </div>
+        <div class="row-actions">
+          {% if planting.status != "ready" and planting.status != "harvested" %}
+          <form method="post" action="{% url 'garden:mark_ready' plot.pk planting.pk %}">
+            {% csrf_token %}
+            <button type="submit">Ready</button>
+          </form>
+          {% endif %}
+          {% if planting.status != "harvested" %}
+          <form method="post" action="{% url 'garden:mark_harvested' plot.pk planting.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="ghost">Harvest</button>
+          </form>
+          {% endif %}
+        </div>
+      </li>
+      {% empty %}
+      <li class="empty">No plantings yet.</li>
+      {% endfor %}
+    </ul>
+
+    <h3>Add planting</h3>
+    <form method="post" action="{% url 'garden:add_planting' plot.pk %}" class="stack-form">
+      {% csrf_token %}
+      {{ planting_form.as_p }}
+      <button type="submit">Add planting</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>Care notes</h2>
+    <ul class="item-list">
+      {% for note in care_notes %}
+      <li>
+        <span class="pill severity-{{ note.severity }}">{{ note.get_severity_display }}</span>
+        <p>{{ note.body }}</p>
+      </li>
+      {% empty %}
+      <li class="empty">No care notes yet.</li>
+      {% endfor %}
+    </ul>
+
+    <h3>Add note</h3>
+    <form method="post" action="{% url 'garden:add_note' plot.pk %}" class="stack-form">
+      {% csrf_token %}
+      {{ note_form.as_p }}
+      <button type="submit">Add note</button>
+    </form>
+  </section>
+</div>
+{% endblock %}
